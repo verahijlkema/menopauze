@@ -326,13 +326,13 @@ footer strong { color: var(--ink); }
   <div class="wrap">
     <div class="band-head"><span class="kicker">The fan</span><h2 id="h-fan">More than hot flushes</h2>
       <p>Hormonal fluctuations can cause symptoms throughout the body. What should you consider? The fan gives an overview of the most frequently reported symptoms per domain, each with its source. Open it with the slider, or click to view it large.</p></div>
-    <div class="leaf-stage" id="leaf" tabindex="0" data-src="img/wa-leaf.webp" data-geo='{"cx": 1020.96, "cy": 1021.52, "r0": 415.2, "r1": 1016.8, "span": 85}' data-title="Fan: symptoms in the perimenopause">
+    <div class="leaf-stage" id="leaf" tabindex="0" data-src="img/wa-leaf.webp" data-geo='{"cx": 1020.96, "cy": 1021.52, "r0": 521.93, "r1": 1016.8, "span": 67.6, "k": 19}' data-title="Fan: symptoms in the perimenopause">
       <canvas role="img" aria-label="Fan with symptoms per domain (in Dutch): heat, cycle, sleep and energy, mood, head, body, intimate, skin and hair. Centre: 40+ and suddenly all sorts of symptoms? Have you considered the perimenopause?"></canvas>
     </div>
     <div class="legend" aria-label="Legend">
-      <span><i class="dot" style="background:var(--ink)"></i>Characteristic (NHG 2024; NICE 2024)</span>
-      <span><i class="dot" style="border:2px solid var(--pink)"></i>In guideline or questionnaire (NICE 2024; Greene 1998)</span>
-      <span><i class="dot" style="border:2px solid var(--stone)"></i>Also frequently reported</span>
+      <span><svg class="sym" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="#3a3a3a" stroke-width="1.3"/></svg>Characteristic (NHG 2024)</span>
+      <span><svg class="sym" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="4.3" fill="none" stroke="#3a3a3a" stroke-width="1.3"/></svg>In guideline or questionnaire (NICE 2024; Greene 1998)</span>
+      <span><svg class="sym" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="1.9" fill="#3a3a3a"/></svg>Frequently reported (all symptoms)</span>
     </div>
     <div class="controls">
       <label class="range" for="leaf-open">Closed<input type="range" id="leaf-open" min="0" max="100" value="100">Open</label>
@@ -386,7 +386,7 @@ footer strong { color: var(--ink); }
     <div class="dl-grid">
       <div class="dl"><img src="img/ha-1.webp" alt="" loading="lazy"><div><h3>GP card (Dutch)</h3><small>A5, front and back · PDF, 0.1 MB</small>
 <a class="btn solid" href="pdf/Huisartskaart_overgang_Ksyos.pdf" download="GP_card_perimenopause_Ksyos_NL.pdf" data-dl><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span>Download</span></a><span class="dl-msg" hidden></span></div></div>
-      <div class="dl"><img src="img/wa-fan-thumb.webp" alt="" loading="lazy"><div><h3>Fan (Dutch)</h3><small>A3 landscape, 1 page · PDF, 1.4 MB</small>
+      <div class="dl"><img src="img/wa-fan-thumb.webp" alt="" loading="lazy"><div><h3>Fan (Dutch)</h3><small>A3 landscape, actual size · PDF, 0.2 MB</small>
 <a class="btn solid" href="pdf/Waaier_overgang_huisarts_Ksyos.pdf" download="Fan_perimenopause_Ksyos_NL.pdf" data-dl><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span>Download</span></a><span class="dl-msg" hidden></span></div></div>
       <div class="dl"><img src="img/gcs-thumb-en.webp" alt="" loading="lazy"><div><h3>Greene Climacteric Scale</h3><small>Questionnaire with scoring, A4, 1 page · PDF, 0.2 MB</small>
 <a class="btn solid" href="pdf/Greene_Climacteric_Scale_Ksyos_EN.pdf" download="Greene_Climacteric_Scale_Ksyos.pdf" data-dl><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span>Download</span></a><span class="dl-msg" hidden></span></div></div>
@@ -617,7 +617,7 @@ footer strong { color: var(--ink); }
   if (leaf) {
     var cv = $('canvas', leaf), ctx = cv.getContext('2d');
     var G = JSON.parse(leaf.getAttribute('data-geo'));   // cx, cy, r0, r1, span (graden vanaf verticaal)
-    var K = 22, HALF = 2 * K, SPAN = G.span * 2, h = SPAN / HALF;   // 22 plooien = 44 vlakken
+    var K = G.k || 22, HALF = 2 * K, SPAN = G.span * 2, h = SPAN / HALF;   // 22 plooien = 44 vlakken
     var rad = function (d) { return d * Math.PI / 180; };
     var k = G.r1 / 1016.8;
     var WX0 = G.cx - G.r1 - 40 * k, WX1 = G.cx + G.r1 + 40 * k, WY0 = G.cy - G.r1 - 30 * k, WY1 = G.cy + 110 * k;
