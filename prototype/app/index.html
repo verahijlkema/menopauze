@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>App</title>
+<style>@font-face{font-family:Inter;src:url(fonts/Inter-Regular.otf);font-weight:400;font-style:normal}@font-face{font-family:Inter;src:url(fonts/Inter-Medium.otf);font-weight:500;font-style:normal}@font-face{font-family:Inter;src:url(fonts/Inter-SemiBold.otf);font-weight:600;font-style:normal}@font-face{font-family:Inter;src:url(fonts/Inter-Bold.otf);font-weight:700;font-style:normal}@font-face{font-family:Inter;src:url(fonts/Inter-Italic.otf);font-weight:400;font-style:italic}html,body{margin:0;height:100%;background:#fff;overflow:hidden}#host{height:100%}</style>
+</head><body><div id="host"></div>
+<script>
+const q=new URLSearchParams(location.search), v=q.get('v')||'1';
+window.__props={variant:v==='2'?2:1,h:String(q.get('h')||innerHeight||844)};
+document.write('<script src="'+(v==='3'?'v3':'v'+v)+'.js"><\/script><script src="runtime.js"><\/script>');
+</script>
+</body></html>

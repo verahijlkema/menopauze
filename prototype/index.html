@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Is this normal? · symptom diary prototype</title>
+<meta name="description" content="Interactive prototype of a perimenopause symptom diary with three ways to log: selecting, typing and speaking.">
+<style>
+@font-face{font-family:Inter;src:url(app/fonts/Inter-Regular.otf);font-weight:400}
+@font-face{font-family:Inter;src:url(app/fonts/Inter-Medium.otf);font-weight:500}
+@font-face{font-family:Inter;src:url(app/fonts/Inter-SemiBold.otf);font-weight:600}
+@font-face{font-family:Inter;src:url(app/fonts/Inter-Bold.otf);font-weight:700}
+:root{--pink:#E50376;--ink:#1C1C1E;--mute:#6B6B70;--bg:#EEECE9;--card:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:radial-gradient(120% 90% at 30% 15%,#F6F5F3 0%,var(--bg) 55%,#E3E1DD 100%);overflow:hidden}
+.page{height:100%;display:grid;grid-template-columns:minmax(260px,1fr) auto minmax(260px,1fr);gap:56px;align-items:center;padding:32px 48px}
+/* left column */
+.intro h1{font-size:40px;line-height:1.05;letter-spacing:-.8px;margin:0 0 14px}
+.intro h1 span{color:var(--pink)}
+.intro p{font-size:17px;line-height:1.5;color:#3A3A3C;margin:0 0 12px;max-width:380px}
+.intro .small{font-size:13px;color:var(--mute)}
+/* centre: switcher + phone */
+.centre{display:flex;flex-direction:column;align-items:center;gap:22px}
+.switch{display:flex;background:#fff;border-radius:999px;padding:5px;box-shadow:0 6px 22px rgba(0,0,0,.10);position:relative}
+.switch button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;font-size:16px;font-weight:600;color:var(--mute);position:relative;z-index:1;transition:color .2s}
+.switch button svg{stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.switch button[aria-selected=true]{color:#fff}
+.switch button:focus-visible{outline:3px solid rgba(229,3,118,.35);outline-offset:2px}
+.switch .pill{position:absolute;top:5px;bottom:5px;border-radius:999px;background:var(--pink);transition:left .25s cubic-bezier(.3,.7,.2,1),width .25s cubic-bezier(.3,.7,.2,1)}
+.switch kbd{font:600 11px Inter;opacity:.55;border:1px solid currentColor;border-radius:5px;padding:0 4px;margin-left:2px}
+.phone-wrap{position:relative}
+.phone{width:418px;height:872px;border-radius:66px;background:#1C1C1F;padding:14px;position:relative;
+  box-shadow:inset 0 0 0 2px #55555b,0 40px 70px -20px rgba(60,50,40,.45),0 12px 24px rgba(60,50,40,.18);transform-origin:top left}
+.phone::before{content:"";position:absolute;left:50%;top:26px;width:112px;height:32px;margin-left:-56px;border-radius:20px;background:#050507;z-index:3;pointer-events:none}
+.side{position:absolute;width:5px;background:#2A2A2E;border-radius:3px}
+.screen{width:390px;height:844px;border-radius:52px;overflow:hidden;background:#fff;position:relative}
+.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;opacity:0;visibility:hidden;transition:opacity .18s}
+.screen iframe.on{opacity:1;visibility:visible}
+/* right column */
+.info{align-self:center}
+.info .eyebrow{font-size:12px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--pink);margin-bottom:8px}
+.info h2{font-size:28px;margin:0 0 8px;letter-spacing:-.4px}
+.info .promise{font-size:17px;line-height:1.45;color:#3A3A3C;margin:0 0 18px;max-width:340px}
+.info ul{margin:0 0 22px;padding:0;list-style:none;max-width:340px}
+.info li{position:relative;padding-left:22px;font-size:15px;line-height:1.45;color:#3A3A3C;margin-bottom:8px}
+.info li::before{content:"";position:absolute;left:4px;top:8px;width:7px;height:7px;border-radius:50%;background:var(--pink)}
+.note{font-size:13px;color:var(--mute);background:rgba(255,255,255,.6);border-radius:12px;padding:10px 12px;max-width:340px;margin-bottom:18px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools button{all:unset;cursor:pointer;font-size:14px;font-weight:600;padding:9px 14px;border-radius:999px;background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.tools button:hover{color:var(--pink)}
+.tools button:focus-visible{outline:3px solid rgba(229,3,118,.35)}
+footer{position:fixed;left:48px;bottom:18px;font-size:12px;color:var(--mute)}
+/* narrow screens: app fills the screen, switcher on top */
+@media (max-width:1100px){
+  .page{grid-template-columns:1fr;padding:16px;gap:12px;align-content:start;height:auto;min-height:100%}
+  body{overflow:auto}
+  .intro,.info,footer{display:none}
+  .centre{gap:12px}
+}
+@media (max-width:520px){
+  .page{padding:0;gap:0}
+  .centre{gap:0}
+  .switch{width:100%;border-radius:0;justify-content:space-around;padding:6px 6px calc(6px);box-shadow:0 1px 0 rgba(0,0,0,.08)}
+  .switch .pill{top:6px;bottom:6px}
+  .switch button{padding:8px 14px;font-size:14px}
+  .switch kbd{display:none}
+  .phone{width:100vw;height:calc(100dvh - 50px);border-radius:0;padding:0;box-shadow:none;background:#fff;transform:none!important}
+  .phone::before,.side{display:none}
+  .phone-wrap{width:100vw!important;height:auto!important}
+  .screen{width:100vw;height:calc(100dvh - 50px);border-radius:0}
+}
+</style>
+</head>
+<body>
+<main class="page">
+  <section class="intro">
+    <h1>Is this <span>normal?</span></h1>
+    <p>A symptom diary for perimenopause. It helps you notice patterns over months and bring a clear overview to your consultation.</p>
+    <p>The same diary, with three ways to log your day. Switch above the phone and compare.</p>
+    <p class="small">The app is in Dutch, as tested with participants.</p>
+  </section>
+
+  <section class="centre">
+    <div class="switch" role="tablist" aria-label="Entry method">
+      <span class="pill" aria-hidden="true"></span>
+      <button role="tab" data-m="1" aria-selected="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>Select<kbd>1</kbd></button>
+      <button role="tab" data-m="2" aria-selected="false"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>Type<kbd>2</kbd></button>
+      <button role="tab" data-m="3" aria-selected="false"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M9 3h6v11H9zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Speak<kbd>3</kbd></button>
+    </div>
+    <div class="phone-wrap">
+      <div class="phone">
+        <span class="side" style="left:-3px;top:150px;height:34px"></span>
+        <span class="side" style="left:-3px;top:205px;height:62px"></span>
+        <span class="side" style="left:-3px;top:280px;height:62px"></span>
+        <span class="side" style="right:-3px;top:230px;height:96px"></span>
+        <div class="screen">
+          <iframe data-m="1" title="Prototype: selecting" class="on"></iframe>
+          <iframe data-m="2" title="Prototype: typing"></iframe>
+          <iframe data-m="3" title="Prototype: speaking"></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="info" aria-live="polite">
+    <div class="eyebrow" id="i-eyebrow"></div>
+    <h2 id="i-title"></h2>
+    <p class="promise" id="i-promise"></p>
+    <ul id="i-list"></ul>
+    <p class="note" id="i-note" hidden></p>
+    <div class="tools">
+      <button id="skip" title="Skip the welcome screens and the symptom choice">Skip to today</button>
+      <button id="reset" title="Start this method from the beginning">Restart</button>
+    </div>
+  </section>
+</main>
+<footer>Graduation prototype · TU Delft Industrial Design Engineering × ksyos · Keys 1 2 3 or ← → to switch</footer>
+
+<script>
+const M={
+ 1:{eyebrow:'Method 1 · Selecting',title:'Even aantikken.',promise:'Tick what you notice. The app puts it in order for you.',
+    list:['Tap a symptom to log it, then add when, how bad and how often.','Add something of your own with the + button.','Open Kalender to see each symptom over three months.'],note:''},
+ 2:{eyebrow:'Method 2 · Typing',title:'Schrijf het op.',promise:'You write in your own words; the app fills in your list.',
+    list:['Type a sentence in your own words, or pick a sample sentence below the text box.','Tap Vul in and check what the app picked up.','Correct or remove anything that is wrong, then save.'],note:'Text recognition is simulated with keywords.'},
+ 3:{eyebrow:'Method 3 · Speaking',title:'Gewoon vertellen.',promise:'You talk; the app summarises what matters and keeps your own words.',
+    list:['Tap the microphone, then choose Tekst 1, 2 or 3 to play a sample of what someone might say.','Tap stop: the app lists symptoms and keeps your own words.','Open Kalender or Consult to see how it adds up over months.'],note:'Speech and AI are simulated: the sample sentences and summaries are scripted for this demo.'}
+};
+const frames=[...document.querySelectorAll('.screen iframe')];
+const tabs=[...document.querySelectorAll('.switch button')];
+const pill=document.querySelector('.switch .pill');
+let cur=1;
+function src(m){return 'app/index.html?v='+m}
+function load(m){const f=frames[m-1]; if(!f.src) f.src=src(m);}
+function movePill(){const b=tabs[cur-1]; pill.style.left=b.offsetLeft+'px'; pill.style.width=b.offsetWidth+'px';}
+function show(m){
+  m=+m; if(!M[m]) return; cur=m; load(m);
+  frames.forEach(f=>f.classList.toggle('on',+f.dataset.m===m));
+  tabs.forEach(b=>b.setAttribute('aria-selected',+b.dataset.m===m));
+  movePill();
+  const d=M[m];
+  document.getElementById('i-eyebrow').textContent=d.eyebrow;
+  document.getElementById('i-title').textContent=d.title;
+  document.getElementById('i-promise').textContent=d.promise;
+  document.getElementById('i-list').innerHTML=d.list.map(t=>'<li>'+t+'</li>').join('');
+  const n=document.getElementById('i-note'); n.hidden=!d.note; n.textContent=d.note;
+  history.replaceState(null,'','#'+['','select','type','speak'][m]);
+}
+tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.m)));
+document.addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('input,textarea')) return;
+  if(['1','2','3'].includes(e.key)) show(e.key);
+  if(e.key==='ArrowRight'||e.key==='PageDown') show(cur%3+1);
+  if(e.key==='ArrowLeft'||e.key==='PageUp') show((cur+1)%3+1);
+});
+// Restart: reload only the current method
+document.getElementById('reset').onclick=()=>{const f=frames[cur-1]; f.src=src(cur)+'&t='+Date.now();};
+// Skip to today: click through the welcome screens and pick two symptoms
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+document.getElementById('skip').onclick=async()=>{
+  const w=frames[cur-1].contentWindow; if(!w||!w.document) return;
+  const click=async t=>{const b=[...w.document.querySelectorAll('#host button')].find(x=>x.textContent.trim()===t); if(b){b.click(); await sleep(120); return true;} return false;};
+  await click('Overslaan'); await click('Begin');
+  const onPick=[...w.document.querySelectorAll('#host button')].some(x=>x.textContent.trim()==='Volgende');
+  if(onPick){await click('Opvliegers'); await click('Vaak wakker'); await click('Volgende');}
+};
+// scale the phone to the window height
+function fit(){
+  const ph=document.querySelector('.phone'), wrap=document.querySelector('.phone-wrap');
+  if(innerWidth<=520){ph.style.transform='';wrap.style.height='';return;}
+  const avail=innerHeight-(innerWidth>1100?150:110);
+  const s=Math.min(1,avail/872);
+  ph.style.transform='scale('+s+')'; wrap.style.height=(872*s)+'px'; wrap.style.width=(418*s)+'px';
+  movePill();
+}
+addEventListener('resize',fit);
+const start={select:1,type:2,speak:3}[location.hash.slice(1)]||1;
+fit(); show(start);
+// preload the other methods after the first has loaded
+setTimeout(()=>[1,2,3].forEach(load),800);
+document.fonts&&document.fonts.ready.then(movePill);
+</script>
+</body>
+</html>
