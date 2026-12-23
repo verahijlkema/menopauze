@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hoe was je dag? Prototype dagboek</title>
+<meta name="description" content="Probeer het prototype van een dagboek voor klachten in de overgang. Vertel, typ of tik aan hoe je dag was.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700&display=swap">
+<style>
+:root {
+  --ink: #473D3C;
+  --ink-soft: #6f6260;
+  --pink: #E50376;
+  --orange: #FE9E31;
+  --tint-pink: #FAF1F2;
+  --tint-orange: #FFF7EB;
+  --line: #E4E2DD;
+  --paper: #FFFFFF;
+  --accent-ink: #9a5200;
+  --band: var(--tint-orange);
+  --f-display: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif;
+  --f-body: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.55; margin: 0; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.5rem, 7vw, 4.4rem); }
+h2 { font-size: clamp(1.8rem, 3.6vw, 2.5rem); }
+p { margin: 0; }
+.hl { color: var(--pink); }
+.or { color: var(--orange); }
+.lead { font-size: clamp(1.08rem, 2vw, 1.25rem); color: var(--ink-soft); max-width: 46em; text-wrap: pretty; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; border-radius: 6px; }
+
+/* top bar, as on the toolbox pages */
+.topbar { position: sticky; top: 0; z-index: 25; background: rgba(255,255,255,.94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+.topbar.scrolled { border-bottom-color: var(--line); }
+.top { padding-block: 14px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.top img { height: 30px; width: auto; display: block; }
+.top nav { display: flex; gap: 6px; align-items: center; }
+.top nav a, .top nav button { text-decoration: none; font: inherit; font-size: .92rem; padding: 6px 12px; border-radius: 999px; color: var(--ink-soft); background: none; border: 0; cursor: pointer; }
+.top nav a:hover, .top nav button:hover { background: var(--band); color: var(--ink); }
+.lang { display: flex; align-items: center; gap: 2px; margin-left: 4px; padding-left: 10px; border-left: 1px solid var(--line); }
+.lang button { font-size: .8rem !important; font-weight: 600; letter-spacing: .04em; padding: 5px 8px !important; }
+.lang button[aria-pressed="true"] { color: var(--ink) !important; background: var(--band) !important; }
+
+/* hero */
+.hero { padding-block: 28px 40px; display: grid; gap: 16px; }
+.eyebrow { font-size: .8rem; letter-spacing: .09em; text-transform: uppercase; font-weight: 600; color: var(--accent-ink); }
+
+/* try-it band */
+.band { background: var(--band); padding-block: 40px 48px; }
+.try { display: grid; grid-template-columns: minmax(280px, 1fr) auto; gap: 56px; align-items: start; }
+.info { display: grid; gap: 14px; align-content: start; padding-top: 8px; }
+.kicker { font-family: var(--f-display); font-weight: 600; font-size: 1.15rem; color: var(--accent-ink); }
+.info ol { margin: 4px 0 0; padding-left: 1.3em; display: grid; gap: 8px; color: var(--ink); }
+.info ol li::marker { font-weight: 600; color: var(--accent-ink); }
+.note { font-size: .92rem; color: var(--ink-soft); border-left: 3px solid var(--orange); padding: 2px 0 2px 12px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); font: inherit; font-size: .95rem; font-weight: 600; padding: 10px 18px; border-radius: 999px; cursor: pointer; }
+.btn:hover { background: var(--ink); color: #fff; }
+
+.stage { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.seg { display: inline-flex; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px; gap: 2px; }
+.seg button { border: 0; background: transparent; font: inherit; font-size: .98rem; font-weight: 500; padding: 9px 18px; border-radius: 999px; cursor: pointer; color: var(--ink-soft); display: inline-flex; align-items: center; gap: 8px; }
+.seg button svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.seg button:not([aria-pressed="true"]):hover { color: var(--ink); background: var(--band); }
+
+.phone-wrap { position: relative; }
+.phone { width: 418px; height: 872px; border-radius: 66px; background: #2a2524; padding: 14px; position: relative; transform-origin: top left;
+  box-shadow: inset 0 0 0 2px #5d5250, 0 34px 60px -22px rgba(71,61,60,.45), 0 10px 22px rgba(71,61,60,.16); }
+.phone::before { content: ""; position: absolute; left: 50%; top: 26px; width: 112px; height: 32px; margin-left: -56px; border-radius: 20px; background: #0b0909; z-index: 3; pointer-events: none; }
+.side { position: absolute; width: 5px; background: #3a3332; border-radius: 3px; }
+.screen { width: 390px; height: 844px; border-radius: 52px; overflow: hidden; background: #fff; position: relative; }
+.screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; opacity: 0; visibility: hidden; transition: opacity .18s; }
+.screen iframe.on { opacity: 1; visibility: visible; }
+
+footer { padding-block: 36px 48px; font-size: .9rem; color: var(--ink-soft); display: grid; gap: 8px; }
+footer strong { color: var(--ink); }
+
+/* tablets: stack */
+@media (max-width: 960px) {
+  .try { grid-template-columns: 1fr; gap: 28px; }
+  .stage { order: -1; }
+}
+/* phones: the app fills the screen */
+@media (max-width: 520px) {
+  html, body { position: fixed; inset: 0; overflow: hidden; }
+  .topbar, .hero, .info, footer { display: none; }
+  .band { padding: 0; background: #fff; }
+  .band > .wrap { padding: 0; }
+  .try { gap: 0; }
+  .stage { gap: 0; }
+  .seg { width: 100%; border-radius: 0; border-width: 0 0 1px; justify-content: space-around; padding: 6px; }
+  .seg button { padding: 8px 14px; font-size: .9rem; }
+  .phone { width: 100vw; border-radius: 0; padding: 0; box-shadow: none; background: #fff; transform: none !important; }
+  .phone::before, .side { display: none; }
+  .phone-wrap { width: 100vw !important; }
+  .screen { width: 100vw; border-radius: 0; }
+}
+#inset { position: fixed; left: 0; bottom: 0; width: 0; height: env(safe-area-inset-bottom, 0px); visibility: hidden; pointer-events: none; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap top">
+  <a href="../index.html"><img src="../img/ksyos-logo.png" alt="Ksyos"></a>
+  <nav>
+    <a href="../index.html" data-t="nav_toolbox">Toolbox</a>
+    <a href="#probeer" data-t="nav_try">Probeer het</a>
+    <div class="lang" role="group" aria-label="Taal / Language">
+      <button type="button" data-lang="nl" aria-pressed="true" title="Nederlands">NL</button>
+      <button type="button" data-lang="en" aria-pressed="false" title="English">EN</button>
+    </div>
+  </nav>
+</div></header>
+
+<section class="wrap hero">
+  <span class="eyebrow" data-t="eyebrow">Prototype dagboek</span>
+  <h1 data-t-html="h1">Hoe was je <span class="hl">dag?</span></h1>
+  <p class="lead" data-t="lead1">Dit is een ontwerp voor een app waarin je bijhoudt welke klachten je hebt in de overgang. Na een paar maanden zie je wat steeds terugkomt. Dat overzicht neem je mee naar je huisarts.</p>
+  <p class="lead" data-t="lead2">Je kunt je dag op drie manieren invullen: vertellen, typen of aantikken. Kies hieronder een manier en probeer het zelf.</p>
+</section>
+
+<section class="band" id="probeer">
+  <div class="wrap try">
+    <div class="info" aria-live="polite">
+      <span class="kicker" id="i-kicker"></span>
+      <h2 id="i-title"></h2>
+      <p class="lead" id="i-promise"></p>
+      <ol id="i-steps"></ol>
+      <p class="note" id="i-note"></p>
+      <div class="controls">
+        <button class="btn" id="skip" type="button" data-t="skip">Sla de uitleg over</button>
+        <button class="btn" id="reset" type="button" data-t="reset">Opnieuw beginnen</button>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="seg" role="group" aria-label="Manier van invullen">
+        <button type="button" data-m="speak" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M9 3h6v11H9zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span data-t="m_speak">Vertellen</span></button>
+        <button type="button" data-m="type" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg><span data-t="m_type">Typen</span></button>
+        <button type="button" data-m="select" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span data-t="m_select">Aantikken</span></button>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone">
+          <span class="side" style="left:-3px;top:150px;height:34px"></span>
+          <span class="side" style="left:-3px;top:205px;height:62px"></span>
+          <span class="side" style="left:-3px;top:280px;height:62px"></span>
+          <span class="side" style="right:-3px;top:230px;height:96px"></span>
+          <div class="screen">
+            <iframe data-m="speak" data-v="3" title="Prototype: vertellen" class="on"></iframe>
+            <iframe data-m="type" data-v="2" title="Prototype: typen"></iframe>
+            <iframe data-m="select" data-v="1" title="Prototype: aantikken"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap">
+  <p data-t="foot1">De app zelf is in het Nederlands, zoals we hem met deelnemers hebben getest. Er worden geen gegevens opgeslagen of verstuurd.</p>
+  <p data-t-html="foot2"><strong>Afstudeerproject</strong> van Vera Hijlkema, Industrieel Ontwerpen aan de TU Delft, samen met ksyos.</p>
+  <p data-t="foot3">Tip voor een presentatie: wissel met de toetsen 1, 2 en 3, of met de pijltjes.</p>
+</footer>
+<div id="inset"></div>
+
+<script>
+const T = {
+  nl: {
+    nav_toolbox: 'Toolbox', nav_try: 'Probeer het', eyebrow: 'Prototype dagboek',
+    h1: 'Hoe was je <span class="hl">dag?</span>',
+    lead1: 'Dit is een ontwerp voor een app waarin je bijhoudt welke klachten je hebt in de overgang. Na een paar maanden zie je wat steeds terugkomt. Dat overzicht neem je mee naar je huisarts.',
+    lead2: 'Je kunt je dag op drie manieren invullen: vertellen, typen of aantikken. Kies hieronder een manier en probeer het zelf.',
+    skip: 'Sla de uitleg over', reset: 'Opnieuw beginnen',
+    m_speak: 'Vertellen', m_type: 'Typen', m_select: 'Aantikken', seg: 'Manier van invullen',
+    foot1: 'De app zelf is in het Nederlands, zoals we hem met deelnemers hebben getest. Er worden geen gegevens opgeslagen of verstuurd.',
+    foot2: '<strong>Afstudeerproject</strong> van Vera Hijlkema, Industrieel Ontwerpen aan de TU Delft, samen met ksyos.',
+    foot3: 'Tip voor een presentatie: wissel met de toetsen 1, 2 en 3, of met de pijltjes.',
+    title: 'Hoe was je dag? Prototype dagboek',
+    M: {
+      speak: { kicker: 'Vertellen', title: 'Jij vertelt, de app doet de rest.',
+        promise: 'Je vertelt hoe je dag was. De app haalt eruit wat belangrijk is en zet het op een rij. Je eigen woorden blijven bewaard.',
+        steps: ['Tik op de microfoon.', 'Kies Tekst 1, 2 of 3. Dat is een voorbeeld van wat iemand zou kunnen zeggen.', 'Tik op stop. Je ziet welke klachten de app heeft gevonden.', 'Kijk daarna bij Kalender of Consult.'],
+        note: 'Let op: spraak en AI doen we in dit prototype na. De voorbeeldzinnen en samenvattingen liggen vast.' },
+      type: { kicker: 'Typen', title: 'Jij schrijft, de app vult je lijstje in.',
+        promise: 'Je schrijft in je eigen woorden hoe je dag was. De app maakt er alvast een lijstje van. Jij kijkt of het klopt.',
+        steps: ['Typ hoe je dag was. Of kies Tekst 1, 2 of 3.', 'Kijk wat de app uit je tekst heeft gehaald.', 'Klopt iets niet? Pas het aan of haal het weg.', 'Tik op Klopt, bewaren.'],
+        note: 'Let op: de app herkent in dit prototype alleen een aantal vaste woorden.' },
+      select: { kicker: 'Aantikken', title: 'Vink aan wat je merkt.',
+        promise: 'Je tikt aan welke klachten je had. De app zet alles voor je op een rij.',
+        steps: ['Tik een klacht aan.', 'Kies wanneer, hoe erg en hoe vaak.', 'Mist er iets? Voeg het zelf toe met de +.', 'Bij Kalender zie je elke klacht over drie maanden.'],
+        note: '' }
+    }
+  },
+  en: {
+    nav_toolbox: 'Toolbox', nav_try: 'Try it', eyebrow: 'Prototype diary',
+    h1: 'How was your <span class="hl">day?</span>',
+    lead1: 'This is a design for an app where you keep track of your symptoms during perimenopause. After a few months you see what keeps coming back. You take that overview to your GP.',
+    lead2: 'You can fill in your day in three ways: by talking, typing or ticking. Choose a way below and try it yourself.',
+    skip: 'Skip the intro', reset: 'Start again',
+    m_speak: 'Talk', m_type: 'Type', m_select: 'Tick', seg: 'Way of logging',
+    foot1: 'The app itself is in Dutch, as we tested it with participants. No data is stored or sent.',
+    foot2: '<strong>Graduation project</strong> by Vera Hijlkema, Industrial Design Engineering at TU Delft, with ksyos.',
+    foot3: 'Tip for a presentation: switch with the keys 1, 2 and 3, or with the arrow keys.',
+    title: 'How was your day? Prototype diary',
+    M: {
+      speak: { kicker: 'Talk', title: 'You talk, the app does the rest.',
+        promise: 'You tell how your day was. The app picks out what matters and puts it in a list. Your own words are kept.',
+        steps: ['Tap the microphone.', 'Choose Tekst 1, 2 or 3. This is an example of what someone might say.', 'Tap stop. You see which symptoms the app found.', 'Then have a look at Kalender or Consult.'],
+        note: 'Please note: speech and AI are simulated in this prototype. The sample sentences and summaries are fixed.' },
+      type: { kicker: 'Type', title: 'You write, the app fills in your list.',
+        promise: 'You write how your day was in your own words. The app turns it into a list. You check if it is right.',
+        steps: ['Type how your day was. Or choose Tekst 1, 2 or 3.', 'See what the app took from your text.', 'Something wrong? Change it or remove it.', 'Tap Klopt, bewaren to save.'],
+        note: 'Please note: in this prototype the app only recognises a fixed set of words.' },
+      select: { kicker: 'Tick', title: 'Tick what you notice.',
+        promise: 'You tick the symptoms you had. The app puts everything in a list for you.',
+        steps: ['Tap a symptom.', 'Choose when, how bad and how often.', 'Something missing? Add it yourself with the +.', 'Under Kalender you see each symptom over three months.'],
+        note: '' }
+    }
+  }
+};
+const ORDER = ['speak', 'type', 'select'];
+const HASH = { nl: { speak: 'vertellen', type: 'typen', select: 'aantikken' }, en: { speak: 'talk', type: 'type', select: 'tick' } };
+let lang = 'nl', cur = 'speak';
+try { const s = localStorage.getItem('dagboek-lang'); if (s === 'en' || s === 'nl') lang = s; } catch (e) {}
+if (new URLSearchParams(location.search).get('lang') === 'en') lang = 'en';
+
+const frames = {}; document.querySelectorAll('.screen iframe').forEach(f => frames[f.dataset.m] = f);
+const segs = [...document.querySelectorAll('.seg button')];
+const src = m => 'app/index.html?v=' + frames[m].dataset.v;
+const load = m => { if (!frames[m].src) frames[m].src = src(m); };
+
+function renderInfo() {
+  const d = T[lang].M[cur];
+  document.getElementById('i-kicker').textContent = d.kicker;
+  document.getElementById('i-title').textContent = d.title;
+  document.getElementById('i-promise').textContent = d.promise;
+  document.getElementById('i-steps').innerHTML = d.steps.map(t => '<li>' + t + '</li>').join('');
+  const n = document.getElementById('i-note'); n.textContent = d.note; n.hidden = !d.note;
+}
+function setLang(l) {
+  lang = l; document.documentElement.lang = l; document.title = T[l].title;
+  try { localStorage.setItem('dagboek-lang', l); } catch (e) {}
+  document.querySelectorAll('[data-t]').forEach(el => { const k = el.dataset.t; if (T[l][k]) el.textContent = T[l][k]; });
+  document.querySelectorAll('[data-t-html]').forEach(el => { const k = el.dataset.tHtml; if (T[l][k]) el.innerHTML = T[l][k]; });
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l));
+  document.querySelector('.seg').setAttribute('aria-label', T[l].seg);
+  renderInfo(); updateHash();
+}
+function updateHash() { if (location.hash !== '#probeer') history.replaceState(null, '', '#' + HASH[lang][cur]); }
+function show(m) {
+  if (!frames[m]) return; cur = m; load(m);
+  Object.entries(frames).forEach(([k, f]) => f.classList.toggle('on', k === m));
+  segs.forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
+  renderInfo(); updateHash();
+}
+segs.forEach(b => b.addEventListener('click', () => show(b.dataset.m)));
+document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input,textarea')) return;
+  const i = ORDER.indexOf(cur);
+  if (['1', '2', '3'].includes(e.key)) show(ORDER[+e.key - 1]);
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); show(ORDER[(i + 1) % 3]); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(ORDER[(i + 2) % 3]); }
+});
+document.getElementById('reset').onclick = () => { frames[cur].src = src(cur) + '&t=' + Date.now(); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+document.getElementById('skip').onclick = async () => {
+  const w = frames[cur].contentWindow; if (!w || !w.document) return;
+  const click = async t => { const b = [...w.document.querySelectorAll('#host button')].find(x => x.textContent.trim() === t); if (b) { b.click(); await sleep(120); } };
+  await click('Overslaan'); await click('Begin');
+  if ([...w.document.querySelectorAll('#host button')].some(x => x.textContent.trim() === 'Volgende')) {
+    await click('Opvliegers'); await click('Vaak wakker'); await click('Volgende');
+  }
+};
+const topbar = document.querySelector('.topbar');
+addEventListener('scroll', () => topbar.classList.toggle('scrolled', scrollY > 4), { passive: true });
+
+function fit() {
+  const ph = document.querySelector('.phone'), wrap = document.querySelector('.phone-wrap'), scr = document.querySelector('.screen');
+  if (innerWidth <= 520) {
+    const vv = window.visualViewport, vis = Math.min(innerHeight, vv ? vv.height : innerHeight);
+    const inset = document.getElementById('inset').offsetHeight || 0;
+    const h = Math.max(400, vis - document.querySelector('.seg').offsetHeight - inset);
+    ph.style.transform = ''; ph.style.height = h + 'px'; scr.style.height = h + 'px'; wrap.style.height = h + 'px'; wrap.style.width = '';
+    return;
+  }
+  ph.style.height = ''; scr.style.height = '';
+  const avail = innerHeight - 64 - 60 - 40 - 40;   // top bar, switch, band padding
+  const s = Math.max(.55, Math.min(1, avail / 872));
+  ph.style.transform = 'scale(' + s + ')'; wrap.style.height = (872 * s) + 'px'; wrap.style.width = (418 * s) + 'px';
+}
+addEventListener('resize', fit);
+window.visualViewport && visualViewport.addEventListener('resize', fit);
+
+const fromHash = location.hash.slice(1);
+const start = Object.keys(HASH.nl).find(m => HASH.nl[m] === fromHash || HASH.en[m] === fromHash);
+fit(); setLang(lang); show(start || 'speak');
+if (start) setTimeout(() => window.scrollTo({ top: document.getElementById('probeer').offsetTop - 64, behavior: 'instant' }), 300);
+setTimeout(() => ORDER.forEach(load), 800);
+</script>
+</body>
+</html>
